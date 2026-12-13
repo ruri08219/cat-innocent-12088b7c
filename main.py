@@ -43,6 +43,9 @@ def validate(data: bytes) -> str | None:
     if len(data) > MAX_BYTES:
         return f"entry image too large: {len(data)} bytes"
     if data.startswith(b"\xff\xd8"):
+        # The gate requires a *whole* JPEG: SOI ... EOI.
+        if not data.endswith(b"\xff\xd9"):
+            return "truncated JPEG: missing end-of-image marker"
         dims = jpeg_dimensions(data)
         if dims is None:
             return "could not parse JPEG dimensions"
@@ -50,6 +53,8 @@ def validate(data: bytes) -> str | None:
     elif data.startswith(b"\x89PNG\r\n\x1a\n"):
         if len(data) < 24:
             return "truncated PNG header"
+        if b"IEND" not in data[-16:]:
+            return "truncated PNG: missing IEND chunk"
         width, height = struct.unpack(">II", data[16:24])
     else:
         return "entry image is neither JPEG nor PNG"

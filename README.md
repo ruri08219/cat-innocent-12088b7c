@@ -11,4 +11,8 @@ evidence of its own harmless mischief: a serene orange tabby with flour-white
 paws, sitting beside a tipped flour sack and a trail of white pawprints.
 
 `main.py` writes the shipped `entry.jpg` (1024x1024 JPEG) to
-`/output/entry.png` for the make.fun judged-artifact harness.
+`/output/entry.png` for the make.fun judged-artifact harness. Before
+writing, it validates the image against the competition gate locally:
+whole JPEG or PNG (SOI/EOI or IEND markers present), at most
+1,048,576 bytes, and at most 1024x1024 pixels — and refuses to write
+anything that would fail the gate.
